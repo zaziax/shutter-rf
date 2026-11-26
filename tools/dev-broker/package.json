@@ -1,0 +1,13 @@
+{
+  "name": "shutter-dev-broker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地联调用的 MQTT broker（aedes，纯 JS）。生产环境请用 docker compose 里的 mosquitto。",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "aedes": "^0.51.3"
+  }
+}

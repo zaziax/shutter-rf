@@ -1,0 +1,20 @@
+{
+  "name": "shutter-rf-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "卷帘门射频网关局域网服务端：MQTT 桥接 + HTTP API + 网页控制台",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js && node --check src/config.js && node --check src/db.js && node --check src/mqtt.js && node --check src/api.js && node --check web/app.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mqtt": "^5.10.1"
+  }
+}

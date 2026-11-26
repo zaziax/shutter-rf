@@ -1,0 +1,43 @@
+## 卷帘门服务端 · 部署用 compose
+## 目标机：10.116.0.22 (Ubuntu 22.04 / Docker)
+## 对外：18090(web)  1883(MQTT, 供 ESP32 连)
+## 启动：docker compose -p shutter-rf up -d --build
+
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: shutter-rf-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  api:
+    build: .
+    container_name: shutter-rf-api
+    restart: unless-stopped
+    ports:
+      - "18090:8080"
+    environment:
+      PORT: "8080"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD}"
+      SESSION_SECRET: "${SESSION_SECRET}"
+      MQTT_URL: "mqtt://shutter:${MQTT_PASSWORD}@mqtt:1883"
+      DB_PATH: "/app/data/shutter.db"
+      ACK_TIMEOUT_MS: "3000"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - mqtt
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

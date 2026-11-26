@@ -1,0 +1,27 @@
+# 凭据与本地数据 —— 绝不提交
+config/site.env
+firmware/include/site_config.h
+firmware/include/secrets.h
+server/.env
+server/data/
+server/mosquitto/passwd
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/.browse.c_cpp.db*
+
+# Node
+node_modules/
+npm-debug.log*
+
+# 编译产物
+*.exe
+*.o
+*.obj
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log
