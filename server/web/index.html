@@ -40,17 +40,6 @@
     <div id="deviceList"></div>
   </main>
 
-  <!-- 日志页 -->
-  <main id="pageLogs" class="page hidden">
-    <div class="card">
-      <div class="card-head">
-        <span class="card-title">事件记录</span>
-        <span id="logCount" class="card-note"></span>
-      </div>
-      <ul id="logList" class="log-list"></ul>
-    </div>
-  </main>
-
   <!-- 设置页 -->
   <main id="pageSettings" class="page hidden">
     <div class="card">
@@ -69,6 +58,14 @@
         <div class="info-row"><span>通信协议</span><span class="info-val">shutter/v1</span></div>
       </div>
     </div>
+    <div class="card term-card">
+      <div class="card-head">
+        <span class="card-title">日志</span>
+        <button class="term-clear" data-action="clear-logs">清空</button>
+      </div>
+      <div id="logTerm" class="term"></div>
+    </div>
+
     <div class="card">
       <button id="logoutBtn" class="btn-danger-text alone">退出登录</button>
     </div>
@@ -80,12 +77,6 @@
         <path d="M4 10.5L12 3l8 7.5"/><path d="M6 9.5V20h12V9.5"/>
       </svg>
       <span>设备</span>
-    </button>
-    <button class="tab" data-tab="logs">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <path d="M5 6.5h14M5 12h14M5 17.5h8"/>
-      </svg>
-      <span>日志</span>
     </button>
     <button class="tab" data-tab="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">

@@ -185,6 +185,11 @@ function listEvents(deviceId, limit = 50) {
   });
 }
 
+// 清空某设备的全部事件（网页"清空日志"）
+function clearEvents(deviceId) {
+  return conn().prepare('DELETE FROM events WHERE device_id = ?').run(deviceId).changes;
+}
+
 function close() {
   if (db) {
     db.close();
@@ -203,5 +208,6 @@ module.exports = {
   markAllOffline,
   addEvent,
   listEvents,
+  clearEvents,
   close
 };

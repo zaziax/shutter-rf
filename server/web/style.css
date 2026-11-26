@@ -691,3 +691,38 @@ button {
   .sheet { max-width: 480px; border-radius: 20px; margin-bottom: 24px; }
   .sheet-mask { align-items: center; }
 }
+
+/* ───────────── 设置页底部：终端风日志 ───────────── */
+.term-card .card-head { align-items: center; }
+.term-clear {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.term-clear:active { opacity: .6; }
+
+.term {
+  margin: 2px 16px 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #10161a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
+  color: #cfe5e1;
+  font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  max-height: 240px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.term::-webkit-scrollbar { width: 4px; }
+.term::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 4px; }
+
+.term-line { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }
+.term-time { flex: 0 0 auto; color: #5d7a76; }
+.term-text { flex: 1; }
+.term-ok .term-text { color: #7fe0a8; }
+.term-err .term-text { color: #ff8b84; }
+.term-dim { color: #5d7a76; }

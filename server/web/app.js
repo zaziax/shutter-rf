@@ -357,19 +357,33 @@ function eventLine(e) {
 }
 
 function renderLogs() {
-  const list = $('#logList');
+  const box = $('#logTerm');
+  if (!box) return;
   const events = (state.detail && state.detail.events) || [];
 
-  $('#logCount').textContent = events.length ? events.length + ' 条' : '';
-
   if (!events.length) {
-    list.innerHTML = '<li class="log-empty">还没有记录</li>';
+    box.innerHTML = '<div class="term-line term-dim">$ 暂无记录</div>';
     return;
   }
-  list.innerHTML = events.slice(0, 50).map((e) =>
-    '<li class="log-item"><span class="log-time">' + clockText(e.ts) + '</span>' +
-    '<span class="log-text">' + eventLine(e) + '</span></li>'
-  ).join('');
+  box.innerHTML = events.slice(0, 50).map((e) => {
+    const cls = e.type === 'learn_failed' ? 'term-err' : (e.type === 'tx' ? 'term-ok' : '');
+    return '<div class="term-line ' + cls + '">' +
+      '<span class="term-time">' + clockText(e.ts) + '</span>' +
+      '<span class="term-text">' + eventLine(e) + '</span></div>';
+  }).join('');
+}
+
+async function clearLogs() {
+  if (!state.detail) return;
+  if (!window.confirm('清空全部日志？该操作不可恢复。')) return;
+  try {
+    await api(devicePath('/events'), { method: 'DELETE' });
+    state.detail.events = [];
+    renderLogs();
+    toast('日志已清空');
+  } catch (e) {
+    toast(errText(e.message));
+  }
 }
 
 function renderSettings() {
@@ -580,6 +594,10 @@ function handleAction(action, el) {
       closeSheet();
       break;
 
+    case 'clear-logs':
+      clearLogs();
+      break;
+
     default:
       break;
   }
@@ -591,7 +609,6 @@ function setTab(tab) {
   state.tab = tab;
   $$('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === tab); });
   $('#pageDevices').classList.toggle('hidden', tab !== 'devices');
-  $('#pageLogs').classList.toggle('hidden', tab !== 'logs');
   $('#pageSettings').classList.toggle('hidden', tab !== 'settings');
 }
 

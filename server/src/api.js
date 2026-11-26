@@ -147,8 +147,17 @@ function createApp({ config, db, mqtt }) {
     res.json({ events: db.listEvents(id, limit) });
   });
 
-  app.post('/api/devices/:id/cmd', (req, res, next) => {
+  // 清空该设备的全部事件（网页"清空日志"）
+  app.delete('/api/devices/:id/events', (req, res) => {
     const { id } = req.params;
+    if (!db.getDevice(id)) {
+      return res.status(404).json({ ok: false, error: 'device_not_found' });
+    }
+    const removed = db.clearEvents(id);
+    res.json({ ok: true, removed });
+  });
+
+  app.post('/api/devices/:id/cmd', (req, res, next) => {    const { id } = req.params;
     if (!db.getDevice(id)) {
       return res.status(404).json({ ok: false, error: 'device_not_found' });
     }
