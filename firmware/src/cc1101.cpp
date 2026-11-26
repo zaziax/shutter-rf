@@ -184,63 +184,6 @@ bool verifySpi() {
     return passed && restoredOk;
 }
 
-#ifdef CC1101_DIAGNOSTIC
-int sampleMiso(uint8_t mode) {
-    // 只切换输入弱上/下拉，不把模块 SO 配成 ESP 的输出。
-    pinMode(s_miso, mode);
-    delayMicroseconds(200);
-    int highCount = 0;
-    for (int i = 0; i < 32; ++i) {
-        if (digitalRead(s_miso) == HIGH) ++highCount;
-        delayMicroseconds(7);
-    }
-    return highCount;
-}
-
-void diagnoseInvalidId() {
-    LOG("[diag] Extra checks after invalid ID; radio remains unavailable\n");
-    deselect();
-    digitalWrite(s_sck, LOW);
-    digitalWrite(s_mosi, LOW);
-    int highUp = sampleMiso(INPUT_PULLUP);
-    int highDown = sampleMiso(INPUT_PULLDOWN);
-    pinMode(s_miso, INPUT_PULLUP);
-    csLow();
-    delay(10);
-    int selectedUp = sampleMiso(INPUT_PULLUP);
-    deselect();
-    pinMode(s_miso, INPUT);
-    LOG("[diag] MISO CS=HIGH pull=UP   high=%d/32\n", highUp);
-    LOG("[diag] MISO CS=HIGH pull=DOWN high=%d/32\n", highDown);
-    LOG("[diag] MISO CS=LOW  pull=UP   high=%d/32 (after 10ms)\n", selectedUp);
-
-    // TI 数据手册的复位值；这里只打印，不把失效的 ID 判定改为通过。
-    const uint8_t defaults[][2] = {
-        {0x00, 0x29}, {0x01, 0x2E}, {0x02, 0x3F},
-        {0x04, 0xD3}, {0x05, 0x91}, {0x06, 0xFF},
-    };
-    for (const auto& reg : defaults) {
-        uint8_t actual = 0;
-        if (!readReg(reg[0], actual)) {
-            LOG("[diag] REG 0x%02X read timed out\n", reg[0]);
-            break;
-        }
-        LOG("[diag] REG 0x%02X actual=0x%02X reset_expected=0x%02X\n",
-            reg[0], actual, reg[1]);
-    }
-    const bool rwOk = verifySpi();
-    LOG("[diag] CHANNR bidirectional test: %s (ID is still invalid)\n", rwOk ? "PASS" : "FAIL");
-
-    // 浮空输入有时被读成 0；弱上拉后再次读取可提供额外证据。
-    pinMode(s_miso, INPUT_PULLUP);
-    uint8_t ver = 0;
-    const bool readOk = readStatus(ST_VERSION, ver);
-    deselect();
-    pinMode(s_miso, INPUT);
-    if (readOk) LOG("[diag] VERSION with MISO pull-up=0x%02X\n", ver);
-    else LOG("[diag] VERSION with MISO pull-up: READY timeout\n");
-}
-#endif
 
 bool loadConfig() {
     static const uint8_t TABLE[][2] = {
@@ -277,9 +220,6 @@ bool CC1101::begin() {
         LOG("[cc1101] ID %d/3: PARTNUM=0x%02X VERSION=0x%02X\n", attempt + 1, part, ver);
         if (part != 0x00 || ver == 0x00 || ver == 0xFF || (attempt > 0 && ver != _ver)) {
             LOG("[cc1101] ID invalid/unstable: check power, CS/SCK/SI/SO wiring\n");
-#ifdef CC1101_DIAGNOSTIC
-            diagnoseInvalidId();
-#endif
             return false;
         }
         _ver = ver;
