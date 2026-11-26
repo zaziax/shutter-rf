@@ -122,10 +122,10 @@ function uptimeText(sec) {
 function agoText(ms) {
   if (!(ms >= 0)) return '—';
   const s = Math.round(ms / 1000);
-  if (s < 60) return s + 's 前';
+  if (s < 60) return s + ' 秒前';
   const m = Math.round(s / 60);
-  if (m < 60) return m + 'min 前';
-  return Math.round(m / 60) + 'h 前';
+  if (m < 60) return m + ' 分钟前';
+  return Math.round(m / 60) + ' 小时前';
 }
 
 function rssiText(v) {
@@ -281,20 +281,32 @@ function renderDevice() {
   const st = d.state || {};
   const p = st.payload || {};
   const online = !!st.online;
-  const beat = st.updated_at ? (online ? '心跳 ' : '最后 ') + agoText(Date.now() - st.updated_at) : '';
+  const beat = st.updated_at
+    ? (online ? '心跳 ' : '最后在线 ') + agoText(Date.now() - st.updated_at)
+    : '';
   const slots = currentSlots();
   const anyUnlearned = slots.some((s) => !s.learned);
 
+  // 未学习的第一个槽位加高亮，引导用户从这里开始
+  let guided = false;
   const slotHtml = slots.map((s) => {
     const meta = SLOT_META[s.id];
-    const cls = 'slot ' + s.id + (s.learned ? '' : ' unlearned') + (state.busy[s.id] ? ' sending' : '');
+    let cls = 'slot ' + s.id + (s.learned ? '' : ' unlearned') + (state.busy[s.id] ? ' sending' : '');
+    if (!online) {
+      cls += ' offline';
+    } else if (!s.learned && !guided) {
+      cls += ' guide';
+      guided = true;
+    }
     return '<button class="' + cls + '" data-slot="' + s.id + '">' +
       '<span class="ico">' + meta.icon + '</span>' +
       '<span class="label">' +
         '<span class="name">' + meta.name + '</span>' +
         '<span class="sub">' + meta.sub + '</span>' +
       '</span>' +
-      '<span class="code">' + esc(s.learned ? (s.code || '') : '未学习') + '</span>' +
+      '<span class="code' + (s.learned ? '' : ' learn') + '">' +
+        esc(s.learned ? (s.code || '') : '点击学习') +
+      '</span>' +
       '</button>';
   }).join('');
 
@@ -313,7 +325,13 @@ function renderDevice() {
         '<button class="more-btn" data-action="more">' + ICON.more + '</button>' +
       '</div>' +
       '<div class="slot-row">' + slotHtml + '</div>' +
-      '<p class="hint">' + (anyUnlearned ? '点未学习的按键即可开始学习' : '按一下即可，门会自动走完全程') + '</p>' +
+      '<p class="hint">' +
+        (!online
+          ? '设备离线，暂时无法操作'
+          : anyUnlearned
+            ? '点「点击学习」的按键，按一下原遥控器即可'
+            : '按一下即可，门会自动走完全程') +
+      '</p>' +
     '</div>';
 }
 
@@ -501,6 +519,12 @@ function flashDone(slot) {
 
 async function handleSlot(slot) {
   if (state.busy[slot] || state.learn) return;
+
+  const st = state.detail && state.detail.state;
+  if (!st || !st.online) {
+    toast('设备离线，无法操作');
+    return;
+  }
 
   const s = currentSlots().filter((x) => x.id === slot)[0];
   if (!s || !s.learned) {

@@ -354,6 +354,24 @@ button {
 .slot.unlearned .ico { background: #f4f5f7; color: var(--faint); }
 .slot.unlearned .name { color: var(--sub); }
 
+/* 未学习槽位右侧的"点击学习"，做成可点的引导而不是状态文字 */
+.slot .code.learn {
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* 第一个未学习槽位加一圈高亮，引导从它开始 */
+.slot.guide {
+  border-color: rgba(18, 183, 166, .5);
+  box-shadow: 0 0 0 3px rgba(18, 183, 166, .10);
+}
+
+/* 设备离线：整体压暗，点击由 handleSlot 拦截并提示 */
+.slot.offline { opacity: .5; }
+.slot.offline .code { color: var(--faint); }
+
 /* 发射中：图标换成转圈，避免重复点击 */
 .slot.sending { pointer-events: none; }
 .slot.sending .ico svg { display: none; }
